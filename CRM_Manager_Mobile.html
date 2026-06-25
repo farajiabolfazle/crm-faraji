@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CRM فرجی">
+<title>CRM مدیریت وام</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --primary: #1a1a2e;
+    --secondary: #16213e;
+    --accent: #0f3460;
+    --gold: #e94560;
+    --success: #00b894;
+    --warning: #fdcb6e;
+    --danger: #d63031;
+    --info: #0984e3;
+    --card-bg: rgba(255,255,255,0.05);
+    --glass: rgba(255,255,255,0.08);
+    --border: rgba(255,255,255,0.12);
+    --text: #ffffff;
+    --text-muted: rgba(255,255,255,0.55);
+    --radius: 16px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  body {
+    font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== LOGIN ===== */
+  #loginScreen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #loginScreen::before {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(233,69,96,0.15) 0%, transparent 70%);
+    top: -50px; right: -50px;
+    border-radius: 50%;
+  }
+
+  #loginScreen::after {
+    content: '';
+    position: absolute;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(9,132,227,0.12) 0%, transparent 70%);
+    bottom: -30px; left: -30px;
+    border-radius: 50%;
+  }
+
+  .login-logo {
+    width: 90px; height: 90px;
+    background: linear-gradient(135deg, var(--gold), #c0392b);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 40px rgba(233,69,96,0.35);
+    position: relative; z-index: 1;
+  }
+
+  .login-title {
+    font-size: 22px; font-weight: 800;
+    margin-bottom: 6px;
+    position: relative; z-index: 1;
+  }
+
+  .login-sub {
+    font-size: 13px; color: var(--text-muted);
+    margin-bottom: 40px;
+    position: relative; z-index: 1;
+  }
+
+  .login-card {
+    width: 100%; max-width: 380px;
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px 28px;
+    box-shadow: var(--shadow);
+    position: relative; z-index: 1;
+  }
+
+  .input-group {
+    margin-bottom: 20px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .input-group input {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: all 0.3s;
+    direction: ltr; text-align: right;
+  }
+
+  .input-group input:focus {
+    border-color: var(--gold);
+    background: rgba(255,255,255,0.1);
+    box-shadow: 0 0 0 3px rgba(233,69,96,0.15);
+  }
+
+  .btn-login {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), #c0392b);
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 16px; font-weight: 700;
+    font-family: inherit;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 6px 20px rgba(233,69,96,0.4);
+    margin-top: 8px;
+  }
+
+  .btn-login:active { transform: scale(0.97); }
+
+  .error-msg {
+    text-align: center;
+    color: var(--gold);
+    font-size: 13px;
+    margin-top: 14px;
+    min-height: 20px;
+  }
+
+  /* ===== APP ===== */
+  #appScreen { display: none; }
+
+  /* هدر */
+  .app-header {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .header-info h1 { font-size: 16px; font-weight: 700; }
+  .header-info p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn-icon {
+    width: 38px; height: 38px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-icon:active { transform: scale(0.92); background: var(--glass); }
+
+  /* ناوبری پایین */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(15,52,96,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 20px;
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    padding: 8px 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 12px;
+    margin: 0 4px;
+  }
+
+  .nav-item .nav-icon { font-size: 22px; }
+  .nav-item .nav-label { font-size: 10px; color: var(--text-muted); font-weight: 500; }
+  .nav-item.active .nav-label { color: var(--gold); }
+  .nav-item.active .nav-icon { transform: scale(1.15); }
+  .nav-item:active { transform: scale(0.92); }
+
+  /* محتوا */
+  .content {
+    padding: 20px 16px 100px;
+  }
+
+  /* کارت‌های آماری */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .stat-card:active { transform: scale(0.97); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    border-radius: 0 16px 0 60px;
+    opacity: 0.15;
+  }
+
+  .stat-card.green::before { background: var(--success); }
+  .stat-card.blue::before { background: var(--info); }
+  .stat-card.orange::before { background: var(--warning); }
+  .stat-card.red::before { background: var(--gold); }
+
+  .stat-icon { font-size: 24px; margin-bottom: 10px; }
+  .stat-value { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .stat-label { font-size: 11px; color: var(--text-muted); }
+
+  .stat-card.green .stat-value { color: var(--success); }
+  .stat-card.blue .stat-value { color: var(--info); }
+  .stat-card.orange .stat-value { color: var(--warning); }
+  .stat-card.red .stat-value { color: var(--gold); }
+
+  /* سکشن عنوان */
+  .section-title {
+    font-size: 15px; font-weight: 700;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* کارت پرونده */
+  .case-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .case-card:active { transform: scale(0.98); }
+
+  .case-card .case-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .case-name { font-size: 15px; font-weight: 700; }
+  .case-id { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .badge {
+    font-size: 10px; font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .badge-success { background: rgba(0,184,148,0.2); color: var(--success); }
+  .badge-warning { background: rgba(253,203,110,0.2); color: var(--warning); }
+  .badge-danger  { background: rgba(214,48,49,0.2); color: #ff7675; }
+  .badge-info    { background: rgba(9,132,227,0.2); color: #74b9ff; }
+  .badge-gray    { background: rgba(255,255,255,0.1); color: var(--text-muted); }
+
+  .case-meta {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 12px; color: var(--text-muted);
+  }
+  .case-meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* کارت درآمد */
+  .income-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+
+  .income-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .income-branch { font-size: 16px; font-weight: 700; }
+  .income-amount { font-size: 22px; font-weight: 800; color: var(--success); }
+
+  .income-progress {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    margin: 12px 0 8px;
+    overflow: hidden;
+  }
+  .income-progress-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--success), #00cec9);
+    transition: width 1s ease;
+  }
+
+  /* دکمه اصلی */
+  .btn-primary {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), #c0392b);
+    border: none; border-radius: 14px;
+    padding: 16px; font-size: 15px; font-weight: 700;
+    font-family: inherit; color: white;
+    cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 6px 20px rgba(233,69,96,0.3);
+    margin-bottom: 14px;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-secondary {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%;
+    background: var(--glass);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; font-size: 14px; font-weight: 600;
+    font-family: inherit; color: var(--text);
+    cursor: pointer; transition: all 0.2s;
+    margin-bottom: 12px;
+  }
+  .btn-secondary:active { transform: scale(0.97); background: rgba(255,255,255,0.1); }
+
+  /* تب‌ها */
+  .tabs {
+    display: flex; gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .tab.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: white;
+  }
+
+  /* فرم ثبت */
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--text-muted); margin-bottom: 8px;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 14px; font-family: inherit;
+    color: var(--text); outline: none;
+    transition: all 0.3s;
+  }
+  .form-group select option { background: var(--secondary); }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(233,69,96,0.15);
+  }
+  .form-group textarea { resize: none; min-height: 80px; }
+
+  /* لودینگ */
+  .loading {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 20px;
+    gap: 16px;
+  }
+  .spinner {
+    width: 44px; height: 44px;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* خالی */
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .empty-icon { font-size: 52px; margin-bottom: 14px; }
+  .empty-state p { font-size: 14px; }
+
+  /* toast */
+  .toast {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+    color: white; padding: 12px 24px;
+    border-radius: 24px; font-size: 14px;
+    z-index: 9999; pointer-events: none;
+    opacity: 0; transition: opacity 0.3s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+    z-index: 200; display: none;
+    align-items: flex-end;
+  }
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    width: 100%; max-height: 92vh;
+    background: linear-gradient(180deg, #1a1a2e, #16213e);
+    border: 1px solid var(--border);
+    border-radius: 28px 28px 0 0;
+    padding: 8px 20px 40px;
+    overflow-y: auto;
+    animation: slideUp 0.35s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border); border-radius: 2px;
+    margin: 12px auto 20px;
+  }
+  .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 24px; }
+
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 16px 0;
+  }
+
+  /* فروشندگان امتیاز */
+  .seller-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px; margin-bottom: 12px;
+  }
+  .seller-name { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .seller-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text-muted); }
+  .seller-price { font-size: 17px; font-weight: 800; color: var(--warning); margin-top: 10px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* رفرش */
+  .refresh-hint { text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ===== صفحه لاگین ===== -->
+<div id="loginScreen">
+  <div class="login-logo">🏦</div>
+  <div class="login-title">سیستم مدیریت وام</div>
+  <div class="login-sub">پنل مدیریتی — فرجی</div>
+
+  <div class="login-card">
+    <div class="input-group">
+      <label>نام کاربری</label>
+      <input type="text" id="loginUser" placeholder="نام خود را وارد کنید" autocomplete="username">
+    </div>
+    <div class="input-group">
+      <label>رمز عبور</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-login" onclick="doLogin()">ورود به سیستم</button>
+    <div class="error-msg" id="loginError"></div>
+  </div>
+</div>
+
+<!-- ===== اپ اصلی ===== -->
+<div id="appScreen">
+
+  <!-- هدر -->
+  <div class="app-header">
+    <div class="header-info">
+      <h1 id="headerName">مدیریت وام</h1>
+      <p id="headerDate"></p>
+    </div>
+    <div class="header-actions">
+      <div class="btn-icon" onclick="refreshData()" title="بروزرسانی">🔄</div>
+      <div class="btn-icon" onclick="doLogout()" title="خروج">🚪</div>
+    </div>
+  </div>
+
+  <!-- محتوا -->
+  <div class="content">
+
+    <!-- صفحه داشبورد -->
+    <div class="page active" id="pageDashboard">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-value" id="statProfit">...</div><div class="stat-label">سود کل وام</div></div>
+        <div class="stat-card blue"><div class="stat-icon">📋</div><div class="stat-value" id="statOpen">...</div><div class="stat-label">پرونده باز</div></div>
+        <div class="stat-card orange"><div class="stat-icon">✅</div><div class="stat-value" id="statClosed">...</div><div class="stat-label">پرونده تسویه</div></div>
+        <div class="stat-card red"><div class="stat-icon">🏪</div><div class="stat-value" id="statIncome">...</div><div class="stat-label">درآمد کافی‌نت</div></div>
+      </div>
+
+      <div class="section-title">🏪 درآمد شعبه‌ها — امروز</div>
+      <div id="branchToday"></div>
+
+      <div class="section-title" style="margin-top:20px">📋 آخرین پرونده‌ها</div>
+      <div id="recentCases"></div>
+    </div>
+
+    <!-- صفحه پرونده‌ها -->
+    <div class="page" id="pageCases">
+      <div class="tabs">
+        <div class="tab active" onclick="filterCases('همه')">همه</div>
+        <div class="tab" onclick="filterCases('ثبت اولیه')">ثبت اولیه</div>
+        <div class="tab" onclick="filterCases('در انتظار پرداخت')">در انتظار</div>
+        <div class="tab" onclick="filterCases('وام پرداخت شد')">پرداخت شد</div>
+        <div class="tab" onclick="filterCases('تسویه شد')">تسویه</div>
+        <div class="tab" onclick="filterCases('لغو شد')">لغو شد</div>
+      </div>
+      <div id="casesList"></div>
+    </div>
+
+    <!-- صفحه درآمد شعبه -->
+    <div class="page" id="pageBranch">
+      <div class="tabs">
+        <div class="tab active" onclick="branchTab('today')">امروز</div>
+        <div class="tab" onclick="branchTab('month')">این ماه</div>
+        <div class="tab" onclick="branchTab('all')">کل</div>
+      </div>
+      <div id="branchContent"></div>
+    </div>
+
+    <!-- صفحه فروشندگان امتیاز -->
+    <div class="page" id="pageSellers">
+      <div class="tabs">
+        <div class="tab active" onclick="filterSellers('همه')">همه</div>
+        <div class="tab" onclick="filterSellers('موجود')">موجود</div>
+        <div class="tab" onclick="filterSellers('فروخته شد')">فروخته شد</div>
+      </div>
+      <div id="sellersList"></div>
+    </div>
+
+    <!-- صفحه ثبت پرونده -->
+    <div class="page" id="pageAdd">
+      <div class="section-title">➕ ثبت پرونده جدید</div>
+      <div class="form-group"><label>نام مشتری *</label><input type="text" id="f_name" placeholder="نام و نام خانوادگی"></div>
+      <div class="form-group"><label>شماره تماس *</label><input type="tel" id="f_phone" placeholder="09xxxxxxxxx"></div>
+      <div class="form-group"><label>کد ملی</label><input type="text" id="f_nid" placeholder="کد ملی ۱۰ رقمی"></div>
+      <div class="form-group"><label>شعبه *</label>
+        <select id="f_branch">
+          <option value="شعبه کرمان">شعبه کرمان</option>
+          <option value="شعبه جیرفت">شعبه جیرفت</option>
+        </select>
+      </div>
+      <div class="form-group"><label>بانک *</label>
+        <select id="f_bank">
+          <option value="">انتخاب بانک</option>
+          <option>ملی</option><option>کشاورزی</option><option>رسالت</option>
+          <option>سپه</option><option>ملت</option><option>مهر ایران</option>
+        </select>
+      </div>
+      <div class="form-group"><label>نوع وام</label>
+        <select id="f_loantype">
+          <option>وام مسکن</option><option>وام کسب‌وکار</option>
+          <option>وام ازدواج</option><option>وام شخصی</option><option>سایر</option>
+        </select>
+      </div>
+      <div class="form-group"><label>مبلغ وام (تومان)</label><input type="number" id="f_amount" placeholder="مبلغ به تومان"></div>
+      <div class="form-group"><label>تعداد امتیاز</label><input type="number" id="f_score" placeholder="تعداد امتیاز"></div>
+      <div class="form-group"><label>وضعیت</label>
+        <select id="f_status">
+          <option>ثبت اولیه</option><option>مدارک ناقص</option><option>آماده خرید امتیاز</option>
+          <option>امتیاز خرید شد</option><option>معرفی به بانک</option>
+          <option>در انتظار پرداخت</option><option>وام پرداخت شد</option>
+          <option>تسویه شد</option><option>لغو شد</option>
+        </select>
+      </div>
+      <div class="form-group"><label>توضیحات</label><textarea id="f_notes" placeholder="توضیحات اضافه..."></textarea></div>
+      <button class="btn-primary" onclick="submitCase()">✔ ثبت پرونده</button>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- ناوبری پایین -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <div class="nav-icon">🏠</div><div class="nav-label">داشبورد</div>
+    </div>
+    <div class="nav-item" onclick="showPage('cases',this)">
+      <div class="nav-icon">📋</div><div class="nav-label">پرونده‌ها</div>
+    </div>
+    <div class="nav-item" onclick="showPage('branch',this)">
+      <div class="nav-icon">🏪</div><div class="nav-label">شعبه‌ها</div>
+    </div>
+    <div class="nav-item" onclick="showPage('sellers',this)">
+      <div class="nav-icon">🏷️</div><div class="nav-label">امتیازها</div>
+    </div>
+    <div class="nav-item" onclick="showPage('add',this)">
+      <div class="nav-icon">➕</div><div class="nav-label">ثبت جدید</div>
+    </div>
+  </div>
+
+</div><!-- /appScreen -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== تنظیمات =====
+const SPREADSHEET_ID = '1eT-BPf5ZYFzCC4wv7pcXgcSC5bpdJSs2mjIS6GPUOAI';
+const API_KEY = 'AIzaSyCYvYwOl_-7F5tS-e-Tb3V_ztWFOpRy93A';  // برای خواندن عمومی
+// برای نوشتن از Service Account استفاده میشه
+
+// کاربران (از شیت Users خوانده میشه)
+let currentUser = null;
+let allCases = [];
+let allFinancial = [];
+let allIncome = [];
+let allSellers = [];
+let currentBranchTab = 'today';
+let currentCaseFilter = 'همه';
+let currentSellerFilter = 'همه';
+
+// ===== لاگین =====
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+
+  if (!username || !password) {
+    errEl.textContent = '❌ نام کاربری و رمز را وارد کنید';
+    return;
+  }
+
+  errEl.textContent = '⏳ در حال بررسی...';
+
+  try {
+    const users = await readSheet('Users');
+    let found = false;
+
+    for (let i = 1; i < users.length; i++) {
+      const row = users[i];
+      const dbUser = (row[1] || '').trim();
+      const dbPass = (row[7] || '').trim();
+      const dbRole = (row[4] || '').trim();
+      const dbActive = (row[6] || '').toString().toLowerCase();
+      const dbComm = parseFloat(row[5] || 0);
+
+      if (dbUser === username && dbPass === password) {
+        if (dbActive === 'false' || dbActive === '0') {
+          errEl.textContent = '❌ این حساب غیرفعال است';
+          return;
+        }
+        if (dbRole !== 'Manager') {
+          errEl.textContent = '❌ این پنل فقط برای مدیر است';
+          return;
+        }
+        currentUser = { name: dbUser, role: dbRole, commission: dbComm };
+        found = true;
+        break;
+      }
+    }
+
+    if (!found) {
+      errEl.textContent = '❌ نام کاربری یا رمز اشتباه است';
+      return;
+    }
+
+    // لاگین موفق
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    document.getElementById('headerName').textContent = `مدیریت — ${currentUser.name}`;
+    document.getElementById('headerDate').textContent = new Date().toLocaleDateString('fa-IR');
+    await loadAllData();
+
+  } catch(e) {
+    errEl.textContent = '❌ خطا در اتصال: ' + e.message;
+  }
+}
+
+function doLogout() {
+  if (!confirm('آیا می‌خواهید خارج شوید؟')) return;
+  currentUser = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').textContent = '';
+}
+
+// ===== خواندن از Google Sheets =====
+async function readSheet(sheetName) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${sheetName}!A:Z?key=${API_KEY}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`خطا در خواندن ${sheetName}`);
+  const data = await res.json();
+  return data.values || [];
+}
+
+// ===== نوشتن در Google Sheets (از طریق Apps Script Web App) =====
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwa0RqWDSrXd0Trc1o8AAPpr3Vd-s-oEh-gX3-30_rfOMKhOcM-h-6QlI2EY3PFx6ROPA/exec';
+
+async function appendRow(sheetName, rowData) {
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'append', sheet: sheetName, data: rowData })
+  });
+  const result = await res.json();
+  if (!result.success) throw new Error(result.error || 'خطا در ذخیره');
+  return true;
+}
+
+// ===== بارگذاری همه داده‌ها =====
+async function loadAllData() {
+  showPageLoading('pageDashboard');
+  try {
+    const [cases, financial, income, sellers] = await Promise.all([
+      readSheet('Cases'),
+      readSheet('Financial'),
+      readSheet('BranchIncome'),
+      readSheet('ScoreSellers')
+    ]);
+
+    allCases     = cases.slice(1);
+    allFinancial = financial.slice(1);
+    allIncome    = income.slice(1);
+    allSellers   = sellers.slice(1);
+
+    renderDashboard();
+    renderCases();
+    renderBranch();
+    renderSellers();
+  } catch(e) {
+    showToast('❌ خطا در بارگذاری: ' + e.message);
+  }
+}
+
+async function refreshData() {
+  showToast('🔄 در حال بروزرسانی...');
+  await loadAllData();
+  showToast('✔ بروزرسانی شد');
+}
+
+// ===== داشبورد =====
+function renderDashboard() {
+  // آمار کلی
+  let totalProfit = 0, openCount = 0, closedCount = 0, totalIncome = 0;
+
+  allFinancial.forEach(r => { totalProfit += parseFloat(r[3]||0); });
+  allCases.forEach(r => {
+    const s = r[11]||r[10]||'';
+    if (s==='تسویه شد'||s==='وام پرداخت شد') closedCount++;
+    else if (s!=='لغو شد' && s) openCount++;
+  });
+  allIncome.forEach(r => { totalIncome += parseFloat(r[3]||0); });
+
+  document.getElementById('statProfit').textContent  = formatNum(totalProfit);
+  document.getElementById('statOpen').textContent    = openCount;
+  document.getElementById('statClosed').textContent  = closedCount;
+  document.getElementById('statIncome').textContent  = formatNum(totalIncome);
+
+  // درآمد امروز
+  const today = todayStr();
+  let k1=0, k2=0;
+  allIncome.forEach(r => {
+    if ((r[4]||'').trim()===today) {
+      if ((r[1]||'').includes('کرمان')) k1+=parseFloat(r[3]||0);
+      else if ((r[1]||'').includes('جیرفت')) k2+=parseFloat(r[3]||0);
+    }
+  });
+
+  const max = Math.max(k1,k2,1);
+  document.getElementById('branchToday').innerHTML = `
+    <div class="income-card">
+      <div class="income-header"><div class="income-branch">🏪 شعبه کرمان</div></div>
+      <div class="income-amount">${formatNum(k1)} تومان</div>
+      <div class="income-progress"><div class="income-progress-bar" style="width:${(k1/max*100).toFixed(0)}%"></div></div>
+    </div>
+    <div class="income-card">
+      <div class="income-header"><div class="income-branch">🏪 شعبه جیرفت</div></div>
+      <div class="income-amount" style="color:var(--info)">${formatNum(k2)} تومان</div>
+      <div class="income-progress"><div class="income-progress-bar" style="width:${(k2/max*100).toFixed(0)}%;background:linear-gradient(90deg,var(--info),#74b9ff)"></div></div>
+    </div>`;
+
+  // آخرین ۵ پرونده
+  const recent = allCases.slice(-5).reverse();
+  document.getElementById('recentCases').innerHTML = recent.length
+    ? recent.map(r => caseCardHTML(r)).join('')
+    : '<div class="empty-state"><div class="empty-icon">📭</div><p>پرونده‌ای یافت نشد</p></div>';
+}
+
+// ===== پرونده‌ها =====
+function renderCases(filter) {
+  if (filter !== undefined) currentCaseFilter = filter;
+  const list = document.getElementById('casesList');
+  let filtered = currentCaseFilter==='همه'
+    ? allCases
+    : allCases.filter(r => (r[11]||r[10]||'')=== currentCaseFilter);
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>پرونده‌ای یافت نشد</p></div>';
+    return;
+  }
+  list.innerHTML = `<div class="refresh-hint">تعداد: ${filtered.length} پرونده</div>` +
+    filtered.slice().reverse().map(r => caseCardHTML(r)).join('');
+}
+
+function filterCases(f) {
+  currentCaseFilter = f;
+  document.querySelectorAll('#pageCases .tab').forEach(t => {
+    t.classList.toggle('active', t.textContent.trim()===f ||
+      (f==='همه' && t.textContent.trim()==='همه'));
+  });
+  renderCases();
+}
+
+function caseCardHTML(r) {
+  const status = r[11]||r[10]||'';
+  const badgeClass = status==='تسویه شد'?'badge-success':
+                     status==='لغو شد'?'badge-danger':
+                     status==='وام پرداخت شد'?'badge-info':
+                     status==='در انتظار پرداخت'?'badge-warning':'badge-gray';
+  return `<div class="case-card">
+    <div class="case-header">
+      <div><div class="case-name">${r[4]||r[3]||'—'}</div><div class="case-id">${r[0]||''}</div></div>
+      <span class="badge ${badgeClass}">${status||'—'}</span>
+    </div>
+    <div class="case-meta">
+      <span>👤 ${r[1]||'—'}</span>
+      <span>🏦 ${r[7]||r[6]||'—'}</span>
+      <span>📍 ${r[2]||'—'}</span>
+      <span>💵 ${formatNum(parseFloat(r[9]||r[8]||0))}</span>
+    </div>
+  </div>`;
+}
+
+// ===== درآمد شعبه =====
+function branchTab(t) {
+  currentBranchTab = t;
+  document.querySelectorAll('#pageBranch .tab').forEach(el => {
+    el.classList.toggle('active',
+      (t==='today'&&el.textContent==='امروز')||
+      (t==='month'&&el.textContent==='این ماه')||
+      (t==='all'&&el.textContent==='کل'));
+  });
+  renderBranch();
+}
+
+function renderBranch() {
+  const el = document.getElementById('branchContent');
+  const today = todayStr();
+  const thisMonth = today.substring(0,7);
+
+  let k1=0, k2=0, rows=[];
+
+  allIncome.forEach(r => {
+    const date = (r[4]||'').trim();
+    const branch = r[1]||'';
+    const amt = parseFloat(r[3]||0);
+    let include = currentBranchTab==='all' ||
+                  (currentBranchTab==='today' && date===today) ||
+                  (currentBranchTab==='month' && date.startsWith(thisMonth));
+    if (include) {
+      if (branch.includes('کرمان')) k1+=amt;
+      else if (branch.includes('جیرفت')) k2+=amt;
+      rows.push(r);
+    }
+  });
+
+  const max = Math.max(k1,k2,1);
+  let html = `
+    <div class="income-card">
+      <div class="income-header"><div class="income-branch">🏪 شعبه کرمان</div><div style="font-size:11px;color:var(--text-muted)">مسئول: شهابی</div></div>
+      <div class="income-amount">${formatNum(k1)} تومان</div>
+      <div class="income-progress"><div class="income-progress-bar" style="width:${(k1/max*100).toFixed(0)}%"></div></div>
+    </div>
+    <div class="income-card">
+      <div class="income-header"><div class="income-branch">🏪 شعبه جیرفت</div><div style="font-size:11px;color:var(--text-muted)">مسئول: حجت</div></div>
+      <div class="income-amount" style="color:var(--info)">${formatNum(k2)} تومان</div>
+      <div class="income-progress"><div class="income-progress-bar" style="width:${(k2/max*100).toFixed(0)}%;background:linear-gradient(90deg,var(--info),#74b9ff)"></div></div>
+    </div>
+    <div class="income-card" style="background:rgba(233,69,96,0.08);border-color:rgba(233,69,96,0.2)">
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">جمع کل</div>
+      <div style="font-size:24px;font-weight:800;color:var(--gold)">${formatNum(k1+k2)} تومان</div>
+    </div>`;
+
+  // جزئیات
+  if (rows.length) {
+    html += `<div class="section-title" style="margin-top:8px">📅 جزئیات</div>`;
+    rows.slice().reverse().forEach(r => {
+      html += `<div class="case-card" style="padding:12px 16px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-weight:600">${r[1]||''}</div><div style="font-size:11px;color:var(--text-muted)">${r[4]||''} — ${r[5]||''}</div></div>
+          <div style="font-size:16px;font-weight:800;color:var(--success)">${formatNum(parseFloat(r[3]||0))}</div>
+        </div>
+      </div>`;
+    });
+  }
+
+  el.innerHTML = html;
+}
+
+// ===== فروشندگان امتیاز =====
+function renderSellers(filter) {
+  if (filter !== undefined) currentSellerFilter = filter;
+  const el = document.getElementById('sellersList');
+  const filtered = currentSellerFilter==='همه'
+    ? allSellers
+    : allSellers.filter(r => (r[9]||'')=== currentSellerFilter);
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🏷️</div><p>فروشنده‌ای یافت نشد</p></div>';
+    return;
+  }
+
+  el.innerHTML = filtered.slice().reverse().map(r => {
+    const status = r[9]||'';
+    const badgeClass = status==='موجود'?'badge-warning':'badge-success';
+    return `<div class="seller-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="seller-name">${r[1]||'—'}</div>
+        <span class="badge ${badgeClass}">${status}</span>
+      </div>
+      <div class="seller-meta">
+        <span>🏦 ${r[4]||'—'}</span>
+        <span>🏢 ${r[5]||'—'}</span>
+        <span>📊 ${r[6]||0} امتیاز</span>
+        <span>📞 ${r[2]||'—'}</span>
+      </div>
+      <div class="seller-price">💵 ${formatNum(parseFloat(r[8]||0))} تومان کل</div>
+    </div>`;
+  }).join('');
+}
+
+function filterSellers(f) {
+  currentSellerFilter = f;
+  document.querySelectorAll('#pageSellers .tab').forEach(t => {
+    t.classList.toggle('active', t.textContent.trim()===f);
+  });
+  renderSellers();
+}
+
+// ===== ثبت پرونده =====
+async function submitCase() {
+  const name   = document.getElementById('f_name').value.trim();
+  const phone  = document.getElementById('f_phone').value.trim();
+  const nid    = document.getElementById('f_nid').value.trim();
+  const branch = document.getElementById('f_branch').value;
+  const bank   = document.getElementById('f_bank').value;
+  const ltype  = document.getElementById('f_loantype').value;
+  const amt    = document.getElementById('f_amount').value;
+  const score  = document.getElementById('f_score').value;
+  const status = document.getElementById('f_status').value;
+  const notes  = document.getElementById('f_notes').value;
+
+  if (!name||!phone||!bank) { showToast('❌ نام، تلفن و بانک الزامی است'); return; }
+
+  const caseId = 'CASE-' + Date.now();
+  const today  = todayStr();
+
+  try {
+    showToast('⏳ در حال ذخیره...');
+    await appendRow('Cases', [caseId, currentUser.name, branch, '', name, phone, nid, bank, ltype, amt, score, status, today,'','','',notes]);
+    showToast('✔ پرونده ثبت شد!');
+    document.getElementById('f_name').value='';
+    document.getElementById('f_phone').value='';
+    document.getElementById('f_nid').value='';
+    document.getElementById('f_amount').value='';
+    document.getElementById('f_score').value='';
+    document.getElementById('f_notes').value='';
+    await loadAllData();
+  } catch(e) {
+    showToast('❌ خطا: ' + e.message);
+  }
+}
+
+// ===== ناوبری =====
+function showPage(name, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+  if (navEl) navEl.classList.add('active');
+}
+
+function showPageLoading(pageId) {
+  const targets = ['recentCases','casesList','branchContent','sellersList'];
+  targets.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '<div class="loading"><div class="spinner"></div><p style="color:var(--text-muted)">در حال بارگذاری...</p></div>';
+  });
+}
+
+// ===== ابزارها =====
+function formatNum(n) {
+  if (!n || isNaN(n)) return '۰';
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n/1000).toFixed(0) + 'K';
+  return n.toLocaleString('fa-IR');
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Enter برای لاگین
+document.getElementById('loginPass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('loginUser').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('loginPass').focus();
+});
+</script>
+</body>
+</html>
